@@ -1,153 +1,355 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KJO Labs · CSV Check</title>
-<meta name="description" content="Check CSV exports for blank cells and inconsistent records in your browser or from the command line.">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Inspect CSV, TSV, pipe and semicolon files locally. Find blank cells and uneven records and download a JSON report.">
+<title>CSV Check · KJO Labs</title>
 <style>
-*{box-sizing:border-box} body{margin:0;background:#090f1c;color:#f4f7ff;font:17px/1.55 system-ui,sans-serif}main,header,footer{width:min(1100px,90%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header{padding:28px 0;border-bottom:1px solid #283752}strong{display:flex;align-items:center;gap:14px;font-size:22px}svg{width:48px;height:48px}a{color:#83d3ff;text-underline-offset:5px}a:hover{color:white}h1{font-size:clamp(48px,7vw,86px);letter-spacing:-.06em;line-height:1.02;margin:20px 0}p{color:#b7c6dd;max-width:56ch}small,button,label{font:bold 14px/1.5 monospace}small{color:#69caff;letter-spacing:.1em}.hero{padding:65px 0 40px}section{background:#111e34;border:1px solid #304465;border-radius:20px;padding:clamp(16px,3vw,32px)}.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:32px}button{cursor:pointer;color:#9edaff;background:none;border:0;padding:8px}button:hover{text-decoration:underline}textarea{display:block;background:#070e1b;color:#e6f3ff;border:1px solid #476081;width:100%;min-height:188px;border-radius:10px;padding:16px;font:15px/1.7 monospace;margin:12px 0;resize:vertical}h2{margin:0 0 20px;font-size:22px}dl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}dt{font-size:14px;color:#bed0e9}dd{margin:0;font:bold 36px monospace;color:#74ceff}#issues{overflow-wrap:anywhere}footer{padding:30px 0 50px;color:#a1b3cc;font-size:14px}.run{background:#66c8ff;color:#081427;padding:11px 18px;border-radius:7px}article{padding:42px 0}code{color:#90ddff;overflow-wrap:anywhere}@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{padding:40px 0 24px}dl{grid-template-columns:1fr 1fr}}
-
-.hero{padding:38px 0 22px}h1{font-size:clamp(42px,6vw,68px);margin:14px 0}
-.hero p{max-width:68ch}textarea{min-height:154px}
-#issues{color:#ffd79e}#issues.good{color:#80e1c2}
-button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #ffd79e;outline-offset:3px}
-button:disabled{opacity:.5;cursor:default;text-decoration:none}
-#save{padding-left:0}#open{border:1px solid #476081;border-radius:7px;padding:10px 16px}
-.actions{display:flex;flex-wrap:wrap;gap:12px}
-@media(max-width:460px){header{padding:16px 0}.hero{padding-top:24px}.row{gap:4px}section{padding:14px}}
-</style></head>
-<body><header><strong><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="76" height="76"><rect width="96" height="96" rx="21" fill="#102348"/><path d="M23 19v58M26 50l31-31M32 44l32 33" stroke="#edf6ff" stroke-width="10" fill="none"/><circle cx="70" cy="36" r="10" fill="#48bcff"/></svg> KJO Labs</strong><a href="https://github.com/jayceowenk">GitHub ↗</a></header>
-<main><div class="hero"><small>CSV CHECK / DATA TOOLS</small><h1>Check your CSV<br>before you import it.</h1><p>Find empty cells and records with the wrong number of fields. Open a UTF-8 CSV file up to 2 MiB or paste comma-separated text with a header. Your data stays in this tab.</p></div>
-<section id="demo" class="grid"><div><div class="row"><label for="csv">CSV INPUT</label><button id="reset">Restore sample</button></div>
-<textarea id="csv" spellcheck="false" autocomplete="off" autocorrect="off">item,quantity,location
-Cable,5,Bin A
-Adapter,,Bin B
-Monitor,2</textarea>
-<div class="actions">
-<button id="run" class="run">Check CSV →</button>
-<button id="open">Open CSV file</button>
-<input type="file" id="file" accept=".csv,text/csv" hidden>
-</div></div>
-<div aria-live="polite"><h2>Inspection results</h2><dl id="stats"></dl><div id="issues"></div><p>Blank cells count only when a field is present. Record 1 is the header.</p><button id="save" disabled>Download JSON report ↓</button></div></section>
-<article><h2>Run it from a script</h2><p>Use <code>--strict</code> to flag blanks or <code>-</code> to read piped data. Download the <a href="https://github.com/jayceowenk/automation-toolkit">automation toolkit</a> and run <code>node csv-check.cjs sample.csv</code> with Node.js. The JSON report includes the first ten records with an unexpected field count.</p>
-<a href="https://github.com/jayceowenk/automation-toolkit/blob/main/check.test.cjs">Read the tests ↗</a> · <a href="https://github.com/jayceowenk/CSV-Check">Compare sample files ↗</a></article></main>
+:root{color-scheme:dark;--base:#080f1c;--panel:#101d30;--line:#2a3c54;--dim:#acbfd5;--ice:#76d6ff;--gold:#ffcc7a;--mint:#6ae2bc;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:#eef5ff;font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main,header,footer{width:min(1160px,92%);margin:auto}
+header,footer,.row,nav,.actions,.brand,.controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.6px;gap:10px}
+nav{gap:24px;font-size:15px}
+a{color:var(--ice);text-decoration:none}nav a{color:#d0e1f5}
+a:hover{text-decoration:underline;text-underline-offset:5px}
+.hero{display:grid;grid-template-columns:1fr 310px;align-items:center;padding:32px 0;gap:20px}
+.art{width:100%;height:168px;background:radial-gradient(ellipse,#12365b70,transparent 70%),radial-gradient(#254261 1px,transparent 1.2px) 50%/16px 16px;mask-image:linear-gradient(90deg,transparent,#000 18% 82%,transparent)}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:clamp(48px,6vw,76px);line-height:1.13;letter-spacing:-.055em;margin:5px 0 10px}
+h2{font-size:21px;letter-spacing:-.5px}
+h3{font-size:17px}
+p,footer{color:var(--dim)}
+.hero p{max-width:62ch;font-size:17px}
+.eyebrow,dt,.tag{font:600 12px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.eyebrow{color:var(--ice)}
+.workspace{display:grid;grid-template-columns:1.06fr 1fr;gap:18px;align-items:stretch}
+.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+.panel>.row{min-height:42px}
+button,select,textarea{font:inherit;color:inherit;border:1px solid #3a516d;border-radius:8px;background:#15263e}
+button,select{font-size:14px;font-weight:600;min-height:42px;padding:8px 13px;cursor:pointer;max-width:100%}
+button:hover,select:hover{background:#203755}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#run{background:var(--ice);color:#061422;border-color:transparent;padding-inline:20px}
+#run:hover{background:#a9e6ff}
+#clear{background:transparent;color:var(--dim);border:0}
+textarea{width:100%;display:block;min-height:172px;resize:vertical;padding:16px;margin:16px 0;background:#081321;font:15px/1.75 var(--mono);tab-size:4;white-space:pre;overflow:auto;color:#d3edff}
+.controls{justify-content:space-between;font-size:14px;margin-bottom:18px}
+label{display:inline-flex;align-items:center;gap:9px}
+input{accent-color:var(--ice);width:18px;height:18px;margin:0}
+.tag{border-radius:20px;padding:5px 12px;background:#213247;color:var(--dim)}
+.warn{color:var(--gold);background:#382d20}
+.good{color:var(--mint);background:#10352f}
+dl{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);margin:16px 0;padding:17px 0;gap:10px}
+dt{color:var(--dim);letter-spacing:.03em}
+dd{font:600 28px/1.4 var(--mono);overflow-wrap:anywhere}
+.flag{color:var(--gold)}
+#message{font-size:15px}
+#issues{list-style:none;padding:0;margin:12px 0;max-height:230px;overflow:auto}
+li{display:flex;gap:14px;align-items:baseline;border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+li span{color:var(--gold);white-space:nowrap;font:14px var(--mono)}
+#save{margin-top:6px;color:var(--ice)}
+.note{font-size:14px;margin-top:14px}
+.resources{display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:36px 0}
+article p{margin:8px 0 14px;font-size:15px}
+code{font:14px var(--mono);color:#c0ddff;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:14px}
+@media(max-width:880px){.hero,.workspace{grid-template-columns:1fr}.art{display:none}.panel{padding:18px}.hero{padding:26px 0}}
+@media(max-width:560px){.resources{grid-template-columns:1fr}nav{gap:14px;font-size:14px}header{padding:15px 0}.actions,.row{gap:8px}.panel{padding:14px}dl{grid-template-columns:1fr 1fr}.controls{align-items:start;flex-direction:column}button,select{padding:8px 10px}.hero p{font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 96 96" width="40" height="40"><rect width="96" height="96" rx="21" fill="#163362"/><path d="M23 19v58M26 50l31-31M32 44l32 33" stroke="#edf6ff" stroke-width="10" fill="none"/><circle cx="70" cy="36" r="10" fill="#48bcff"/></svg>KJO Labs</div>
+<nav><a href="#guide">How it works</a><a href="https://github.com/jayceowenk/CSV-Check">Examples</a><a href="https://github.com/jayceowenk">GitHub ↗</a></nav>
+</header>
+<main>
+<div class="hero">
+<div><div class="eyebrow">Data tools &nbsp; / &nbsp; v1.0.0</div>
+<h1>CSV Check</h1>
+<p>Spot blank cells and uneven records before you import. Open a file or paste your data. Everything runs in this tab.</p></div>
+<svg class="art" aria-hidden="true" viewBox="0 0 310 168">
+<g transform="translate(62 16) rotate(-7 92 65)" stroke="#417aac" stroke-width="1.5">
+<rect x="12" y="13" width="178" height="121" rx="12" fill="#112849"/>
+<rect x="6" y="7" width="178" height="121" rx="12" fill="#183962"/>
+<rect width="178" height="121" rx="12" fill="#0d1f38" stroke="#77caff"/>
+<path d="M1 29H177M1 59H177M1 89H177M58 29V120M118 29V120"/>
+<path stroke="#80d7ff" stroke-width="4" stroke-linecap="round" d="M16 15h19m37 0h26m35 0h18"/>
+<path stroke="#5685b3" stroke-width="4" stroke-linecap="round" d="M16 44h24m36 0h19m37 0h29M16 74h15m101 0h19M16 104h24m36 0h20"/>
+<rect x="63" y="64" width="50" height="20" rx="4" fill="#433527" stroke="#ffcd7b" stroke-dasharray="4 3"/>
+<circle cx="169" cy="105" r="26" fill="#6ae2bc" stroke="#0d1f38" stroke-width="5"/>
+<path d="M158 105l8 8 14-16" fill="none" stroke="#092a31" stroke-width="5" stroke-linejoin="round"/>
+</g></svg></div>
+<div class="workspace" id="demo">
+<section class="panel" aria-labelledby="entry">
+<div class="row"><h2 id="entry"><label for="csv">Input</label></h2>
+<select id="example" aria-label="Load an example"><option value="">Load example…</option></select></div>
+<textarea id="csv" spellcheck="false" autocomplete="off" autocorrect="off" aria-describedby="hint" placeholder="Paste a header and data records…"></textarea>
+<div class="controls">
+<label>Delimiter <select id="delimiter"><option value="comma">Comma (,)</option><option value="tab">Tab</option><option value="semicolon">Semicolon ( ; )</option><option value="pipe">Pipe (|)</option></select></label>
+<label><input id="strict" type="checkbox">Fail on blanks</label>
+</div>
+<div class="actions"><button id="run">Check data →</button><button id="open">Open file</button><button id="clear">Clear</button>
+<input id="file" type="file" accept=".csv,.tsv,.txt,.psv,text/csv,text/plain" hidden></div>
+<p id="hint" class="note">UTF-8 with a header · 2 MiB maximum · Ctrl/⌘ + Enter to check</p>
+</section>
+<section class="panel" aria-labelledby="report">
+<div class="row"><h2 id="report">Inspection report</h2><span class="tag" id="status">Ready</span></div>
+<dl id="stats"></dl>
+<p role="status" id="message"></p>
+<ul id="issues"></ul>
+<button id="save" disabled>Download JSON ↓</button>
+</section>
+</div>
+<div id="guide" class="resources">
+<article><h3>Read the results</h3>
+<p>Record 1 is the header. A blank field still has a place in the row. A missing field makes the record short. Width errors always fail. Turn on “Fail on blanks” to require a value in every field.</p>
+<a href="https://github.com/jayceowenk/CSV-Check">Compare original and corrected files ↗</a></article>
+<article><h3>Automate an import check</h3>
+<p>Run the same checks on larger files with Node.js. Get the same detailed JSON using <code id="command"></code></p>
+<a href="https://github.com/jayceowenk/automation-toolkit">Get the command-line tool ↗</a></article>
+</div></main>
 <footer>KJO Labs · Built with Codex assistance<a href="https://github.com/jayceowenk/jayceowenk.github.io">Website source ↗</a></footer>
 <script>
 'use strict';
-// Read comma-delimited UTF-8 with a header. Record numbers include the header.
-function inspectCSV(input) {
+// BEGIN CSV CORE
+const separators = new Map([['comma', ','], ['tab', '\t'], ['semicolon', ';'], ['pipe', '|']]);
+
+function inspectCSV(input, { delimiter = 'comma', details = false } = {}) {
+  const sep = separators.get(delimiter);
+  if (!sep) throw Error('Choose comma, tab, semicolon or pipe.');
   const text = input.replace(/^\uFEFF/, '');
-  let row = [], field = '', quoted = false, closed = false, header;
-  let rows = 0, blanks = 0, uneven = 0;
-  const firstIssues = [];
+  if (text.includes('\0')) throw Error('Unexpected NUL character. Use UTF-8 text.');
+  const result = { columns: 0, rows: 0, blanks: 0, uneven: 0, firstIssues: [] };
+  if (details) result.firstBlanks = [];
+  const names = new Set();
+  let width = 0, field = '', quoted = false, closed = false;
+  const record = () => result.columns ? result.rows + 2 : 1;
+
   function endField() {
-    row.push(field);
+    width++;
+    const value = field.trim();
+    if (!result.columns) {
+      if (!value) throw Error('Empty header at column ' + width + '.');
+      if (names.has(value)) throw Error('Duplicate header at column ' + width + '.');
+      names.add(value);
+    } else if (!value) {
+      result.blanks++;
+      if (details && result.firstBlanks.length < 10)
+        result.firstBlanks.push({ record: record(), column: width });
+    }
     field = '';
     closed = false;
   }
+
   function endRow() {
     endField();
-    if (!header) {
-      header = row.map(name => name.trim());
-      if (header.includes('') || new Set(header).size !== header.length)
-        throw Error('Use distinct, nonempty column names.');
+    if (!result.columns) {
+      result.columns = width;
+      names.clear();
     } else {
-      rows++;
-      blanks += row.filter(value => !value.trim()).length;
-      if (row.length !== header.length) {
-        uneven++;
-        if (firstIssues.length < 10)
-          firstIssues.push({ record: rows + 1, fields: row.length });
+      if (width !== result.columns) {
+        result.uneven++;
+        if (result.firstIssues.length < 10)
+          result.firstIssues.push({ record: record(), fields: width });
       }
+      result.rows++;
     }
-    row = [];
+    width = 0;
   }
+
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (quoted) {
       if (c !== '"') field += c;
       else if (text[i + 1] === '"') { field += '"'; i++; }
       else { quoted = false; closed = true; }
-    } else if (c === ',') endField();
+    } else if (c === sep) endField();
     else if (c === '\r' || c === '\n') {
       endRow();
       if (c === '\r' && text[i + 1] === '\n') i++;
     } else if (closed || (c === '"' && field.length)) {
-      throw Error('Unexpected character near position ' + (i + 1));
+      throw Error('Invalid quoting in record ' + record() + ', column ' + (width + 1) + '.');
     } else if (c === '"') quoted = true;
     else field += c;
   }
-  if (quoted) throw Error('Unclosed quoted field.');
-  if (row.length || field.length || closed) endRow();
-  if (!header) throw Error('Missing header.');
-  return { columns: header.length, rows, blanks, uneven, firstIssues };
+  if (quoted) throw Error('Unclosed quote in record ' + record() + ', column ' + (width + 1) + '.');
+  if (width || field.length || closed) endRow();
+  if (!result.columns) throw Error('Missing header.');
+  return result;
 }
 
+function fails(report, strict) {
+  return report.uneven > 0 || (strict && report.blanks > 0);
+}
+// END CSV CORE
+const examples = [
+  {
+    "name": "Inventory with gaps",
+    "delimiter": "comma",
+    "input": "item,quantity,location\nCable,5,Bin A\nAdapter,,Bin B\nMonitor,2"
+  },
+  {
+    "name": "Corrected inventory",
+    "delimiter": "comma",
+    "input": "item,quantity,location\nCable,5,Bin A\nAdapter,3,Bin B\nMonitor,2,Bin C"
+  },
+  {
+    "name": "Quoted addresses",
+    "delimiter": "comma",
+    "input": "id,address,note\n1,\"Austin, TX\",\"Leave at \"\"B\"\"\"\n2,\"Boston, MA\",\"Call first\nthen deliver\""
+  },
+  {
+    "name": "Missing owner",
+    "delimiter": "semicolon",
+    "input": "task;owner;priority\nStock count;;High\nShip order;Sam;Low"
+  },
+  {
+    "name": "Extra field",
+    "delimiter": "tab",
+    "input": "id\tzone\n101\tNorth\n102\tSouth\tX"
+  },
+  {
+    "name": "Quoted pipe",
+    "delimiter": "pipe",
+    "input": "id|label\n1|\"A|B\"\n2|C"
+  },
+  {
+    "name": "Unclosed quote",
+    "delimiter": "comma",
+    "input": "id,note\n1,\"unfinished"
+  }
+];
 
-const byId=id=>document.getElementById(id);
+const get = id => document.getElementById(id);
+const input = get('csv'), save = get('save'), file = get('file');
+const select = get('example'), delimiter = get('delimiter'), strict = get('strict');
+const limit = 2 * 1024 * 1024;
 let report;
-const input=byId('csv'), save=byId('save'), file=byId('file');
-function invalidate(message){
- report=null;
- save.disabled=true;
- byId('stats').replaceChildren();
- byId('issues').className='';
- byId('issues').textContent=message;
-}
-function check(){
- const stats=byId('stats'), issues=byId('issues');
- invalidate('');
- try{
- const result=inspectCSV(byId('csv').value);
- for(const name of ['Columns','Rows','Blanks','Uneven']){
- const box=document.createElement('div'),term=document.createElement('dt'),value=document.createElement('dd');
- term.textContent=name;value.textContent=result[name.toLowerCase()];box.append(term,value);stats.append(box);
- }
- report=result;
- save.disabled=false;
- if(!result.uneven){
-   issues.className=result.blanks?'':'good';
-   issues.textContent=result.blanks?'All widths match. Review the blank cells.':'All widths match. No blank cells found.';
- }
- if(!result.rows)issues.textContent='Header only. No data records found.';
- for(const item of result.firstIssues){
- const line=document.createElement('div');
- line.textContent='Record '+item.record+' has '+item.fields+' fields. Expected '+result.columns+'.';issues.append(line);
- }
- if(result.uneven>10)issues.append('Showing the first ten issues.');
- }catch(e){issues.textContent=e.message}
-}
-byId('run').onclick=check;
-byId('reset').onclick=()=>{byId('csv').value=byId('csv').defaultValue;check()};
-input.oninput=()=>invalidate('Select Check CSV to refresh.');
-byId('open').onclick=()=>file.click();
-file.onchange=async()=>{
- const selected=file.files[0];
- if(!selected)return;
- file.value='';
- if(selected.size>2097152){
-   invalidate('File exceeds 2 MiB. The input is unchanged. Use the command-line tool for larger files.');
-   return;
- }
- const controls=[input,byId('run'),byId('open'),byId('reset')];
- controls.forEach(control=>control.disabled=true);
- invalidate('Reading file…');
- try{
-   input.value=await selected.text();
-   check();
- }catch{
-   invalidate('Could not read the file. Try pasting the CSV instead.');
- }finally{
-   controls.forEach(control=>control.disabled=false);
- }
-};
-save.onclick=()=>{
- if(!report)return;
- const link=document.createElement('a');
- link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
- link.download='csv-report.json';
- link.click();
- setTimeout(()=>URL.revokeObjectURL(link.href),1000);
-};
-check();
-</script></body></html>
 
+function display(status, tone, message, data = null) {
+  report = data;
+  save.disabled = !report;
+  get('status').className = 'tag ' + tone;
+  get('status').textContent = status;
+  get('message').textContent = message;
+  get('issues').replaceChildren();
+  const stats = get('stats');
+  stats.replaceChildren();
+  for (const name of ['Columns','Rows','Blanks','Uneven']) {
+    const box = document.createElement('div');
+    const label = document.createElement('dt');
+    const value = document.createElement('dd');
+    label.textContent = name;
+    const count = report?.[name.toLowerCase()];
+    value.textContent = count ?? '–';
+    if (count && (name === 'Blanks' || name === 'Uneven')) value.className = 'flag';
+    box.append(label, value);
+    stats.append(box);
+  }
+}
+
+function updateCommand() {
+  get('command').textContent = 'node csv-check.cjs --details' +
+    (strict.checked ? ' --strict' : '') +
+    (delimiter.value === 'comma' ? '' : ' --delimiter ' + delimiter.value) + ' input.csv';
+}
+
+function check() {
+  updateCommand();
+  if (input.value.length > limit || new Blob([input.value]).size > limit)
+    return display('Too large','warn','Use the command-line tool for input over 2 MiB.');
+  let result;
+  try {
+    result = inspectCSV(input.value, {delimiter:delimiter.value, details:true});
+  } catch (error) {
+    return display('Input error','warn',error.message);
+  }
+  const failed = fails(result, strict.checked);
+  const notes = [];
+  if (!result.rows) notes.push('Only a header was found.');
+  if (result.columns === 1) notes.push('One column detected. Check the delimiter.');
+  if (result.uneven) notes.push('Record width differs from the header.');
+  if (result.blanks) notes.push(strict.checked ? 'Blank cells fail this check.' : 'Blank cells are allowed.');
+  if (result.blanks > 10 || result.uneven > 10) notes.push('Showing the first ten of each kind.');
+  display(failed ? 'Failed' : 'Passed', failed ? 'warn' : 'good',
+    notes.join(' ') || 'All records match the header width. No blank cells found.', result);
+  const items = [
+    ...result.firstIssues.map(x => [x.record, 'Expected ' + result.columns + ' fields, found ' + x.fields + '.']),
+    ...result.firstBlanks.map(x => [x.record, 'Blank cell in column ' + x.column + '.'])
+  ];
+  for (const [number, description] of items.sort((a,b) => a[0]-b[0])) {
+    const item = document.createElement('li');
+    const position = document.createElement('span');
+    position.textContent = 'Record ' + number;
+    item.append(position,description);
+    get('issues').append(item);
+  }
+}
+
+function loadExample(example) {
+  input.value = example.input;
+  delimiter.value = example.delimiter;
+  check();
+}
+examples.forEach((example,i) => select.add(new Option(example.name, String(i))));
+select.onchange = () => {
+  if (select.value !== '') loadExample(examples[Number(select.value)]);
+  select.value = '';
+};
+input.oninput = () => display('Ready','','Select Check data to inspect the current input.');
+input.onkeydown = event => {
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+    event.preventDefault();
+    check();
+  }
+};
+get('clear').onclick = () => {
+  input.value = '';
+  display('Ready','','Paste data, open a file or choose an example.');
+  input.focus();
+};
+delimiter.onchange = strict.onchange = () => {
+  updateCommand();
+  if (input.value) check();
+};
+get('run').onclick = check;
+get('open').onclick = () => file.click();
+file.onchange = async () => {
+  const selected = file.files[0];
+  if (!selected) return;
+  file.value = '';
+  if (selected.size > limit)
+    return display('Too large','warn','File exceeds 2 MiB. Input unchanged. Try the CLI.');
+  const controls = [input,select,delimiter,strict,get('run'),get('open'),get('clear')];
+  controls.forEach(control => control.disabled = true);
+  display('Reading','','Reading local file…');
+  try {
+    const bytes = await selected.arrayBuffer();
+    const decoded = new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    if (decoded.includes('\0')) throw Error('NUL');
+    input.value = decoded;
+    check();
+  } catch {
+    display('Input error','warn','Could not read UTF-8 text. Input unchanged.');
+  } finally {
+    controls.forEach(control => control.disabled = false);
+  }
+};
+save.onclick = () => {
+  if (!report) return;
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(report,null,2)], {type:'application/json'}));
+  link.download = 'csv-report.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+loadExample(examples[0]);
+</script>
+</body>
+</html>

@@ -1,19 +1,37 @@
-# KJO Labs · CSV Check
+# CSV Check · Browser edition
 
-[Open the live app](https://jayceowenk.github.io/#demo) · [Command-line edition](https://github.com/jayceowenk/automation-toolkit) · [Profile](https://github.com/jayceowenk)
+**v1.0.0** · Local processing · Single-file app
 
-Inspect a comma-separated file before import. Open a local UTF-8 CSV up to 2 MiB or paste text with a header. Processing happens in the browser. The JSON download contains counts and up to ten record numbers with their field counts, without cell contents.
+[Open CSV Check](https://jayceowenk.github.io/#demo) · [Examples and expected reports](https://github.com/jayceowenk/CSV-Check) · [Node.js edition](https://github.com/jayceowenk/automation-toolkit)
 
-## Run locally
+Inspect a delimited export before importing it. The app identifies short and long records, counts blank fields, and shows where to look in the source. Run it offline by downloading [index.html](index.html) and opening it in a modern browser. There is no build or package installation.
 
-Open `index.html` in a modern browser. No package install, build step or server is required.
+## Inspect a file
 
-## Verify a change
+1. Choose the delimiter. Comma, tab, semicolon and pipe are supported. The app does not guess the separator.
+2. Use **Open file** to inspect a UTF-8 file, or paste text and press **Check data**. Ctrl+Enter or Command+Enter also runs the check.
+3. Turn on **Fail on blanks** for required fields. A structural mismatch always fails. A header-only file passes with a warning.
+4. Download the JSON for counts and up to ten examples per issue type. To reproduce the result, copy the command shown below the report and replace `input.csv` with your path.
 
-1. Restore the sample. Expect three columns, three data records, one blank and one uneven record.
-2. Add a location to the Monitor record. Check again. The blank quantity remains.
-3. Fill in the quantity. Check again and download the JSON. Both issue counts should be zero.
-4. Change the input. The previous download should be disabled. An unclosed quote should show an error.
-5. Open a small CSV with a quoted comma. Check that it counts as one field.
+The app reads up to 2 MiB in memory. The data stays in the page. No external scripts, analytics, storage or upload endpoints are used. A downloaded report contains counts and positions, without header or cell values. It does not include the strict setting. Use the same settings when comparing results.
 
-The embedded parser mirrors [csv-check.cjs](https://github.com/jayceowenk/automation-toolkit/blob/main/csv-check.cjs) so the page can work offline. Compare reports from both editions after parser changes. Blank lines count as records. This tool checks shape and missing values, not data types.
+## Browser checks
+
+| Action | Expected result |
+| --- | --- |
+| Load Inventory with gaps | 3 columns, 3 rows, blank at record 3 column 2, short record 4 |
+| Load Corrected inventory | Pass, zero issues |
+| Select Quoted addresses | Two data records despite an embedded newline |
+| Load Missing owner and toggle Fail on blanks | Pass becomes fail. The JSON counts stay the same |
+| Load Extra field | Tab selected and record 3 flagged |
+| Load Unclosed quote | Input error at record 2, column 2. Download disabled |
+| Edit the text after any valid check | Previous results and download clear |
+| Open an oversized file | Existing editor content stays intact. No stale download |
+
+## Maintenance
+
+The parser sits between the CSV CORE markers in [index.html](index.html). Keep it identical to the corresponding block in the toolkit. With all three repositories side by side, run `node ../CSV-Check/verify.cjs` from this folder to check source parity and the fixture suite. Test the interface separately using the table above.
+
+CSV Check measures structure and empty fields. It does not check data types, business rules or whether values are safe to execute as spreadsheet formulas.
+
+Developed with assistance from OpenAI Codex.
