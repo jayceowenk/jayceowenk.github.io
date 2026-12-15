@@ -5,17 +5,31 @@
 <meta name="description" content="Check CSV exports for blank cells and inconsistent records in your browser or from the command line.">
 <style>
 *{box-sizing:border-box} body{margin:0;background:#090f1c;color:#f4f7ff;font:17px/1.55 system-ui,sans-serif}main,header,footer{width:min(1100px,90%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header{padding:28px 0;border-bottom:1px solid #283752}strong{display:flex;align-items:center;gap:14px;font-size:22px}svg{width:48px;height:48px}a{color:#83d3ff;text-underline-offset:5px}a:hover{color:white}h1{font-size:clamp(48px,7vw,86px);letter-spacing:-.06em;line-height:1.02;margin:20px 0}p{color:#b7c6dd;max-width:56ch}small,button,label{font:bold 14px/1.5 monospace}small{color:#69caff;letter-spacing:.1em}.hero{padding:65px 0 40px}section{background:#111e34;border:1px solid #304465;border-radius:20px;padding:clamp(16px,3vw,32px)}.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:32px}button{cursor:pointer;color:#9edaff;background:none;border:0;padding:8px}button:hover{text-decoration:underline}textarea{display:block;background:#070e1b;color:#e6f3ff;border:1px solid #476081;width:100%;min-height:188px;border-radius:10px;padding:16px;font:15px/1.7 monospace;margin:12px 0;resize:vertical}h2{margin:0 0 20px;font-size:22px}dl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}dt{font-size:14px;color:#bed0e9}dd{margin:0;font:bold 36px monospace;color:#74ceff}#issues{overflow-wrap:anywhere}footer{padding:30px 0 50px;color:#a1b3cc;font-size:14px}.run{background:#66c8ff;color:#081427;padding:11px 18px;border-radius:7px}article{padding:42px 0}code{color:#90ddff;overflow-wrap:anywhere}@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{padding:40px 0 24px}dl{grid-template-columns:1fr 1fr}}
+
+.hero{padding:38px 0 22px}h1{font-size:clamp(42px,6vw,68px);margin:14px 0}
+.hero p{max-width:68ch}textarea{min-height:154px}
+#issues{color:#ffd79e}#issues.good{color:#80e1c2}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #ffd79e;outline-offset:3px}
+button:disabled{opacity:.5;cursor:default;text-decoration:none}
+#save{padding-left:0}#open{border:1px solid #476081;border-radius:7px;padding:10px 16px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:460px){header{padding:16px 0}.hero{padding-top:24px}.row{gap:4px}section{padding:14px}}
 </style></head>
 <body><header><strong><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="76" height="76"><rect width="96" height="96" rx="21" fill="#102348"/><path d="M23 19v58M26 50l31-31M32 44l32 33" stroke="#edf6ff" stroke-width="10" fill="none"/><circle cx="70" cy="36" r="10" fill="#48bcff"/></svg> KJO Labs</strong><a href="https://github.com/jayceowenk">GitHub ↗</a></header>
-<main><div class="hero"><small>DATA TOOLS / 01</small><h1>Check your CSV<br>before you import it.</h1><p>Find empty cells and records with the wrong number of fields. Try the sample below or paste your own comma-separated data with a header. Everything runs in this tab.</p></div>
+<main><div class="hero"><small>CSV CHECK / DATA TOOLS</small><h1>Check your CSV<br>before you import it.</h1><p>Find empty cells and records with the wrong number of fields. Open a UTF-8 CSV file up to 2 MiB or paste comma-separated text with a header. Your data stays in this tab.</p></div>
 <section id="demo" class="grid"><div><div class="row"><label for="csv">CSV INPUT</label><button id="reset">Restore sample</button></div>
 <textarea id="csv" spellcheck="false" autocomplete="off" autocorrect="off">item,quantity,location
 Cable,5,Bin A
 Adapter,,Bin B
-Monitor,2</textarea><button id="run" class="run">Check CSV →</button></div>
-<div aria-live="polite"><h2>Inspection results</h2><dl id="stats"></dl><div id="issues"></div><p>Blank cells count only when a field is present. Record 1 is the header.</p></div></section>
-<article><h2>Run it from a script</h2><p>Download the <a href="https://github.com/jayceowenk/automation-toolkit">automation toolkit</a> and run <code>node csv-check.cjs sample.csv</code> with Node.js. The JSON report includes the first ten records with an unexpected field count.</p>
-<a href="https://github.com/jayceowenk/automation-toolkit/blob/main/check.test.cjs">Read the tests ↗</a></article></main>
+Monitor,2</textarea>
+<div class="actions">
+<button id="run" class="run">Check CSV →</button>
+<button id="open">Open CSV file</button>
+<input type="file" id="file" accept=".csv,text/csv" hidden>
+</div></div>
+<div aria-live="polite"><h2>Inspection results</h2><dl id="stats"></dl><div id="issues"></div><p>Blank cells count only when a field is present. Record 1 is the header.</p><button id="save" disabled>Download JSON report ↓</button></div></section>
+<article><h2>Run it from a script</h2><p>Use <code>--strict</code> to flag blanks or <code>-</code> to read piped data. Download the <a href="https://github.com/jayceowenk/automation-toolkit">automation toolkit</a> and run <code>node csv-check.cjs sample.csv</code> with Node.js. The JSON report includes the first ten records with an unexpected field count.</p>
+<a href="https://github.com/jayceowenk/automation-toolkit/blob/main/check.test.cjs">Read the tests ↗</a> · <a href="https://github.com/jayceowenk/CSV-Check">Compare sample files ↗</a></article></main>
 <footer>KJO Labs · Built with Codex assistance<a href="https://github.com/jayceowenk/jayceowenk.github.io">Website source ↗</a></footer>
 <script>
 'use strict';
@@ -70,16 +84,31 @@ function inspectCSV(input) {
 
 
 const byId=id=>document.getElementById(id);
+let report;
+const input=byId('csv'), save=byId('save'), file=byId('file');
+function invalidate(message){
+ report=null;
+ save.disabled=true;
+ byId('stats').replaceChildren();
+ byId('issues').className='';
+ byId('issues').textContent=message;
+}
 function check(){
  const stats=byId('stats'), issues=byId('issues');
- stats.replaceChildren();issues.textContent='';
+ invalidate('');
  try{
  const result=inspectCSV(byId('csv').value);
  for(const name of ['Columns','Rows','Blanks','Uneven']){
  const box=document.createElement('div'),term=document.createElement('dt'),value=document.createElement('dd');
  term.textContent=name;value.textContent=result[name.toLowerCase()];box.append(term,value);stats.append(box);
  }
- if(!result.uneven)issues.textContent='Every record matches the header width.';
+ report=result;
+ save.disabled=false;
+ if(!result.uneven){
+   issues.className=result.blanks?'':'good';
+   issues.textContent=result.blanks?'All widths match. Review the blank cells.':'All widths match. No blank cells found.';
+ }
+ if(!result.rows)issues.textContent='Header only. No data records found.';
  for(const item of result.firstIssues){
  const line=document.createElement('div');
  line.textContent='Record '+item.record+' has '+item.fields+' fields. Expected '+result.columns+'.';issues.append(line);
@@ -89,6 +118,36 @@ function check(){
 }
 byId('run').onclick=check;
 byId('reset').onclick=()=>{byId('csv').value=byId('csv').defaultValue;check()};
-byId('csv').oninput=()=>{byId('stats').replaceChildren();byId('issues').textContent='Select Check CSV to refresh.'};
+input.oninput=()=>invalidate('Select Check CSV to refresh.');
+byId('open').onclick=()=>file.click();
+file.onchange=async()=>{
+ const selected=file.files[0];
+ if(!selected)return;
+ file.value='';
+ if(selected.size>2097152){
+   invalidate('File exceeds 2 MiB. The input is unchanged. Use the command-line tool for larger files.');
+   return;
+ }
+ const controls=[input,byId('run'),byId('open'),byId('reset')];
+ controls.forEach(control=>control.disabled=true);
+ invalidate('Reading file…');
+ try{
+   input.value=await selected.text();
+   check();
+ }catch{
+   invalidate('Could not read the file. Try pasting the CSV instead.');
+ }finally{
+   controls.forEach(control=>control.disabled=false);
+ }
+};
+save.onclick=()=>{
+ if(!report)return;
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+ link.download='csv-report.json';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
 check();
 </script></body></html>
+
