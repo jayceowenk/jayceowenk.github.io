@@ -2,7 +2,7 @@
 
 **v1.0.0** · Local processing · Single-file app
 
-[Open CSV Check](https://jayceowenk.github.io/#demo) · [Examples and expected reports](https://github.com/jayceowenk/CSV-Check) · [Node.js edition](https://github.com/jayceowenk/automation-toolkit)
+[Open CSV Check](https://jayceowenk.github.io/csvcheck.github.io/#demo) · [**csvcheck.github.io**](https://github.com/jayceowenk/csvcheck.github.io) · [Examples and expected reports](https://github.com/jayceowenk/CSV-Check) · [Node.js edition](https://github.com/jayceowenk/automation-toolkit)
 
 Inspect a delimited export before importing it. The app identifies short and long records, counts blank fields, and shows where to look in the source. Run it offline by downloading [index.html](index.html) and opening it in a modern browser. There is no build or package installation.
 
